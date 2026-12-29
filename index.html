@@ -3,32 +3,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-    <!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-    <link rel="icon" type="image/png" href="file_000000008a84920e99ad128a6e7e62e5.png">
+<link rel="icon" type="image/png" href="file_000000008a84920e99ad128a6e7e62e5.png">
 <link rel="apple-touch-icon" href="file_000000008a84920e99ad128a6e7e62e5.png">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#004C99">
-<title>Minha Calculadora</title>
-
-<style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    padding: 20px;
-    background: #e9eef5;
-    font-family: Helvetica, Arial, sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-}
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#004C99">
 <title>Minha Calculadora</title>
@@ -152,8 +128,65 @@ function clicar(valor) {
     else if (valor === "±") {
         trocarSinal();
     }
+    else if (valor === "%") {
+        aplicarPorcentagem();
+    }
     else {
         display.value += valor;
+    }
+}
+
+function aplicarPorcentagem() {
+    try {
+        let expressao = display.value.trim();
+
+        const permitido = /^[0-9+\-*/.() ]+$/;
+
+        if (!expressao || !permitido.test(expressao)) {
+            throw new Error();
+        }
+
+        const resultado = expressao.match(
+            /^(.*)([+\-*/])(\d+(?:\.\d*)?|\.\d+)$/
+        );
+
+        let percentual;
+
+        if (resultado && resultado[1].trim() !== "") {
+            let base = Function(
+                '"use strict"; return (' + resultado[1] + ')'
+            )();
+
+            let numero = Number(resultado[3]);
+
+            if (!Number.isFinite(base)) throw new Error();
+
+            if (resultado[2] === "+" || resultado[2] === "-") {
+                percentual = base * numero / 100;
+            } else {
+                percentual = numero / 100;
+            }
+
+            expressao = resultado[1] +
+                resultado[2] + String(percentual);
+
+        } else {
+            let numero = Function(
+                '"use strict"; return (' + expressao + ')'
+            )();
+
+            percentual = numero / 100;
+            expressao = String(percentual);
+        }
+
+        if (!Number.isFinite(percentual)) {
+            throw new Error();
+        }
+
+        display.value = expressao;
+    }
+    catch {
+        display.value = "Erro";
     }
 }
 
@@ -161,7 +194,7 @@ function calcular() {
     try {
         let expressao = display.value;
 
-        if (!/^[0-9+\-*/%.() ]+$/.test(expressao)) {
+        if (!/^[0-9+\-*/.() ]+$/.test(expressao)) {
             throw new Error();
         }
 
@@ -195,3 +228,4 @@ function trocarSinal() {
 
 </body>
 </html>
+
